@@ -19,15 +19,35 @@ Read [the implement journey](docs/implement-journey.md) for the full walkthrough
 
 ## Try it
 
-Requirements are Linux or macOS, Node 24+, pnpm, Pi 0.99.1, Git, an authenticated GitHub CLI, a Pi model from a built-in or `models.json` provider, and a logged-in Codex CLI.
+Use Linux or macOS with Node.js 24+, pnpm, Pi 0.99.1, and Git. For your first run, pick a disposable GitHub project where you can push a branch and open a PR. Approval can lead to real edits, commits, and GitHub writes.
+
+### Before you approve a plan
+
+- Start Pi at the root of the target checkout. Use one coordinator per checkout.
+- Use a clean working tree. `git status --short --untracked-files=all` should print nothing.
+- Check `git remote get-url origin`. Use a GitHub URL in the form `https://github.com/OWNER/REPO.git` or `git@github.com:OWNER/REPO.git`. The authenticated GitHub CLI must resolve it to the same repository.
+- Start at the current commit of the remote [base branch](#configuration) (`main` by default). Journey fetches that branch and compares it with `HEAD`.
+- Select a Pi model from a built-in provider or `models.json`. The worker starts a separate session, so the model and its authentication must be available outside the current Pi session.
+- Use a signed-in Codex CLI that supports the [read-only review protocol](src/runner.ts). Make sure the three [configured skill files](#configuration) are readable before you start.
+
+The [preflight step](docs/implement-journey.md#step-by-step) runs after approval. If it blocks, use `/journey status` to see why.
+
+### Load the extension
+
+In the Pi Journey checkout, install the dependencies and save the path to the extension.
 
 ```sh
 pnpm install --frozen-lockfile
-cd /path/to/your/repository
-pi -e /path/to/pi-journey/src/index.ts
+extension="$PWD/src/index.ts"
 ```
 
-This loads the extension alongside your other extensions and changes no installed Pi settings. Use a disposable project for your first model-backed run.
+In the same terminal, change to the root of your disposable project. Replace the example path with your own.
+
+```sh
+cd /path/to/your/repository && pi -e "$extension"
+```
+
+Type `/journey` to open the picker. Loading the extension leaves your installed Pi settings unchanged.
 
 ## Commands
 
